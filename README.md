@@ -43,7 +43,7 @@ The recorded demos use the Japanese interface.
 
 ## Display language
 
-Commands, settings, menus, and notifications follow the VS Code display language. English and Japanese are supported; other languages use English. Restart VS Code after changing its display language.
+Set `mdTableTools.language` to `auto`, `ja`, or `en` and reload the VS Code window. `auto` follows the VS Code display language, falling back to English for other languages. Japanese does not require a Japanese language pack. This setting affects the preview and extension messages; the command is bilingual, and other VS Code settings descriptions follow the VS Code display language.
 
 ## Settings
 
@@ -51,6 +51,7 @@ Commands, settings, menus, and notifications follow the VS Code display language
 | --- | --- | --- |
 | `mdTableTools.autoSave` | `true` | Automatically save table edits. |
 | `mdTableTools.openIn` | `"active"` | Open in the current editor group; use `"beside"` to split to the right. |
+| `mdTableTools.language` | `"auto"` | Extension language: `auto`, `ja`, or `en`; reload the window after changing. |
 
 Scroll synchronization follows the built-in `markdown.preview.scrollEditorWithPreview` and `markdown.preview.scrollPreviewWithEditor` settings.
 
@@ -70,7 +71,7 @@ Run `npm ci` to install dependencies, then:
 - `npm run test:vsix -- extension.vsix`: install and test the packaged extension in an isolated profile.
 - `npm run test:e2e`: interact with the actual VS Code UI and check the saved Markdown.
 
-Set `VSCODE_BIN` to the VS Code executable if it is not at the default location. Integration and UI tests use English by default; `MDT_TEST_LOCALE` selects another locale. Japanese UI tests also need the Japanese language pack installed in each isolated test profile before launch (for example, using a `VSCODE_BIN` wrapper). On headless Linux, run UI-dependent tests under a virtual display such as Xvfb.
+Set `VSCODE_BIN` to the VS Code executable if it is not at the default location. Integration and UI tests use English by default; `MDT_TEST_LOCALE` selects the VS Code locale and `MDT_TEST_LANGUAGE` selects the extension language. Testing VS Code itself in Japanese requires a Japanese language pack in the isolated profile. On headless Linux, run UI-dependent tests under a virtual display such as Xvfb.
 
 See the [verification notes](docs/verification.md) (Japanese) for scope and limitations. Recorded results do not imply verification of every editor or version.
 

@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const Module = require('node:module');
 const originalLoad = Module._load;
 Module._load = function (request, ...args) {
-  if (request === 'vscode') return {};
+  if (request === 'vscode') return { workspace: { getConfiguration: () => ({ get: () => 'auto' }) } };
   return originalLoad.call(this, request, ...args);
 };
 const { splitTableRow, isDelimiterRow, assertTableContext, handleOpMsg } = require('../../extension')._test;

@@ -8,7 +8,7 @@ const vscode = require('vscode');
 const fs = require('fs');
 const path = require('path');
 const i18n = require('./media/i18n');
-const language = i18n.language(vscode.env && vscode.env.language);
+const language = i18n.resolveLanguage(vscode.workspace.getConfiguration('mdTableTools').get('language', 'auto'), vscode.env && vscode.env.language);
 const t = i18n.createTranslator(language);
 
 const LOG_FILE = path.join(__dirname, 'debug.log');

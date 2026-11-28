@@ -79,6 +79,14 @@
     "configuration": {
       "title": "Markdown Table Tools",
       "properties": {
+        "mdTableTools.language": {
+          "type": "string",
+          "scope": "window",
+          "enum": ["auto", "ja", "en"],
+          "default": "auto",
+          "description": "%config.language%",
+          "enumDescriptions": ["%config.language.auto%", "%config.language.ja%", "%config.language.en%"]
+        },
         "mdTableTools.openIn": {
           "type": "string",
           "enum": ["active", "beside"],

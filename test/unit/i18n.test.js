@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const path = require('node:path');
 const { createRequire } = require('node:module');
-const { language, createTranslator } = require('../../media/i18n');
+const { language, resolveLanguage, createTranslator } = require('../../media/i18n');
 const root = path.resolve(__dirname, '../..');
 
 test('Japanese locales are recognized and other locales fall back to English', () => {
@@ -19,6 +19,14 @@ test('Japanese locales are recognized and other locales fall back to English', (
   }
   assert.equal(createTranslator('en')('previewTitle', '日本語.md'), 'Preview: 日本語.md');
   assert.equal(createTranslator('ja')('previewTitle', 'English.md'), 'プレビュー: English.md');
+});
+
+test('explicit language overrides the VS Code locale', () => {
+  assert.equal(resolveLanguage('ja', 'en'), 'ja');
+  assert.equal(resolveLanguage('en', 'ja'), 'en');
+  assert.equal(resolveLanguage('auto', 'ja-JP'), 'ja');
+  assert.equal(resolveLanguage('auto', 'fr'), 'en');
+  assert.equal(resolveLanguage('invalid', 'ja'), 'ja');
 });
 
 test('the browser bundle works without Node globals and preserves literal substitutions', () => {
@@ -38,8 +46,10 @@ test('all manifest localization placeholders resolve in both languages', () => {
     assert.ok(english[key], key);
     assert.ok(japanese[key], key);
   }
-  assert.equal(english['command.openTablePreview'], 'Open Table Preview');
-  assert.equal(japanese['command.openTablePreview'], 'テーブルプレビューを開く');
+  for (const strings of [english, japanese]) {
+    assert.match(strings['command.openTablePreview'], /Open Table Preview/);
+    assert.match(strings['command.openTablePreview'], /テーブルプレビューを開く/);
+  }
 });
 
 test('extension errors use the host locale and retain editing guards', () => {
@@ -48,7 +58,7 @@ test('extension errors use the host locale and retain editing guards', () => {
   const nativeRequire = createRequire(extensionPath);
   for (const [locale, message] of [['en', 'Cannot edit inside a code block.'], ['ja', 'コードブロック内は編集できません'], ['fr', 'Cannot edit inside a code block.']]) {
     const context = vm.createContext({
-      require: (name) => name === 'vscode' ? { env: { language: locale } } : nativeRequire(name),
+      require: (name) => name === 'vscode' ? { env: { language: locale }, workspace: { getConfiguration: () => ({ get: () => 'auto' }) } } : nativeRequire(name),
       __dirname: root, module: { exports: {} },
     });
     vm.runInContext(source, context);

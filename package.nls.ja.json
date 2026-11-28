@@ -1,6 +1,10 @@
 {
   "extension.description": "Markdownテーブルを直接編集・ソート・絞り込みできるプレビューパネル",
-  "command.openTablePreview": "テーブルプレビューを開く",
+  "command.openTablePreview": "Open Table Preview / テーブルプレビューを開く",
+  "config.language": "Extension language / 拡張機能の表示言語。Reload the window after changing / 変更後はウィンドウを再読み込みしてください。",
+  "config.language.auto": "Follow VS Code / VS Code に合わせる",
+  "config.language.ja": "Japanese / 日本語",
+  "config.language.en": "English / 英語",
   "config.openIn": "プレビューパネルの開き方 (active=全画面, beside=右側に分割)",
   "config.autoSave": "編集操作のたびにファイルへ自動保存する"
 }

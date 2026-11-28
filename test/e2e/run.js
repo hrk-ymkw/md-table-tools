@@ -9,8 +9,9 @@ const net = require('node:net');
 const { spawn, spawnSync } = require('node:child_process');
 const { chromium } = require('playwright-core');
 const locale = process.env.MDT_TEST_LOCALE || 'en';
+const selectedLanguage = process.env.MDT_TEST_LANGUAGE || 'auto';
 const i18n = require('../../media/i18n');
-const t = i18n.createTranslator(locale);
+const t = i18n.createTranslator(i18n.resolveLanguage(selectedLanguage, locale));
 const commandTitle = require(i18n.language(locale) === 'ja' ? '../../package.nls.ja.json' : '../../package.nls.json')['command.openTablePreview'];
 
 const root = path.resolve(__dirname, '../..');
@@ -20,6 +21,9 @@ const source = fs.readFileSync(path.join(root, 'test/fixtures/demo.md'), 'utf8')
 const file = path.join(temp, 'demo.md');
 fs.writeFileSync(file, source);
 fs.copyFileSync(path.join(root, 'test/fixtures/icon.png'), path.join(temp, 'icon.png'));
+const userDir = path.join(temp, 'user', 'User');
+fs.mkdirSync(userDir, { recursive: true });
+fs.writeFileSync(path.join(userDir, 'settings.json'), JSON.stringify({ 'mdTableTools.language': selectedLanguage }));
 fs.mkdirSync(results, { recursive: true });
 for (const name of ['e2e-failure.png', 'e2e-state.txt']) {
   const previous = path.join(results, name);
@@ -68,9 +72,13 @@ async function main() {
     const editor = page.locator('.monaco-editor').first();
     await editor.waitFor({ state: 'visible', timeout: 60000 });
     await editor.click({ position: { x: 80, y: 80 } });
-    await page.keyboard.press('Control+Shift+p');
-    await page.keyboard.insertText(commandTitle);
-    await page.getByText(commandTitle, { exact: false }).first().waitFor({ timeout: 30000 });
+    for (const query of ['Open Table Preview', 'テーブルプレビューを開く']) {
+      await page.keyboard.press('Control+Shift+p');
+      await page.keyboard.insertText(query);
+      await page.getByText(commandTitle, { exact: false }).first().waitFor({ timeout: 30000 });
+      if (query !== 'テーブルプレビューを開く') await page.keyboard.press('Escape');
+    }
+    console.log('PASS command is searchable in English and Japanese');
     await page.keyboard.press('Enter');
     let frame;
     await until(async () => {

@@ -45,7 +45,7 @@ Markdownファイルを開いた状態で `Ctrl+Alt+V`（Mac: `Cmd+Alt+V`）を�
 
 ## 表示言語
 
-VS Code の表示言語に合わせて日本語または英語を使用します。その他の言語では英語を表示します。表示言語を変更した場合は VS Code を再起動してください。
+`mdTableTools.language` で `auto`・`ja`・`en` を選び、VS Code のウィンドウを再読み込みしてください。`auto` は VS Code の表示言語に従い、日本語以外は英語を使います。日本語パックがなくても `ja` を選べます。この設定はプレビューと拡張の通知に適用されます。コマンド名は日英併記で、他の設定説明は VS Code の表示言語に従います。
 
 ## 設定
 
@@ -53,6 +53,7 @@ VS Code の表示言語に合わせて日本語または英語を使用します
 |---|---|---|
 | `mdTableTools.autoSave` | `true` | 表の編集を自動保存する |
 | `mdTableTools.openIn` | `"active"` | `"beside"` で横並び表示に変更 |
+| `mdTableTools.language` | `"auto"` | 拡張機能の表示言語。変更後はウィンドウを再読み込み |
 
 スクロール同期は標準プレビューと同じ設定（`markdown.preview.scrollEditorWithPreview` /
 `markdown.preview.scrollPreviewWithEditor`）に従います。

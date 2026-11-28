@@ -65,10 +65,13 @@
   function language(locale) {
     return /^ja(?:-|$)/i.test(locale || '') ? 'ja' : 'en';
   }
+  function resolveLanguage(setting, locale) {
+    return setting === 'ja' || setting === 'en' ? setting : language(locale);
+  }
   function createTranslator(locale) {
     const messages = language(locale) === 'ja' ? ja : en;
     return (key, ...args) => (messages[key] || en[key] || key)
       .replace(/\{(\d+)\}/g, (match, index) => args[index] === undefined ? match : String(args[index]));
   }
-  return { language, createTranslator };
+  return { language, resolveLanguage, createTranslator };
 });
