@@ -9,6 +9,11 @@ const executable = process.env.VSCODE_BIN || (process.platform === 'win32'
   ? path.join(process.env.LOCALAPPDATA, 'Programs', 'Microsoft VS Code', 'Code.exe') : 'code');
 const vsixMode = process.argv[2] === '--vsix';
 const extensionsDir = path.join(temp, 'extensions');
+if (process.env.MDT_TEST_LANGUAGE) {
+  const userDir = path.join(temp, 'user', 'User');
+  fs.mkdirSync(userDir, { recursive: true });
+  fs.writeFileSync(path.join(userDir, 'settings.json'), JSON.stringify({ 'mdTableTools.language': process.env.MDT_TEST_LANGUAGE }));
+}
 if (vsixMode) {
   const vsix = path.resolve(process.argv[3] || 'extension.vsix');
   if (!fs.existsSync(vsix)) throw new Error(`VSIX not found: ${vsix}`);
@@ -26,7 +31,7 @@ if (vsixMode) {
   if (install.error || install.status !== 0) throw install.error || new Error('VSIX installation failed');
 }
 const args = [
-  '--disable-gpu', '--no-sandbox', '--skip-welcome', '--skip-release-notes', '--new-window', '--wait',
+  `--locale=${process.env.MDT_TEST_LOCALE || 'en'}`, '--disable-gpu', '--no-sandbox', '--skip-welcome', '--skip-release-notes', '--new-window', '--wait',
   `--user-data-dir=${path.join(temp, 'user')}`, `--extensions-dir=${extensionsDir}`,
   `--extensionDevelopmentPath=${vsixMode ? path.join(__dirname, 'host-extension') : root}`,
   `--extensionTestsPath=${path.join(__dirname, 'integration')}`,

@@ -8,6 +8,11 @@ const path = require('node:path');
 const net = require('node:net');
 const { spawn, spawnSync } = require('node:child_process');
 const { chromium } = require('playwright-core');
+const locale = process.env.MDT_TEST_LOCALE || 'en';
+const selectedLanguage = process.env.MDT_TEST_LANGUAGE || 'auto';
+const i18n = require('../../media/i18n');
+const t = i18n.createTranslator(i18n.resolveLanguage(selectedLanguage, locale));
+const commandTitle = require(i18n.language(locale) === 'ja' ? '../../package.nls.ja.json' : '../../package.nls.json')['command.openTablePreview'];
 
 const root = path.resolve(__dirname, '../..');
 const results = path.join(root, 'test-results');
@@ -16,6 +21,9 @@ const source = fs.readFileSync(path.join(root, 'test/fixtures/demo.md'), 'utf8')
 const file = path.join(temp, 'demo.md');
 fs.writeFileSync(file, source);
 fs.copyFileSync(path.join(root, 'test/fixtures/icon.png'), path.join(temp, 'icon.png'));
+const userDir = path.join(temp, 'user', 'User');
+fs.mkdirSync(userDir, { recursive: true });
+fs.writeFileSync(path.join(userDir, 'settings.json'), JSON.stringify({ 'mdTableTools.language': selectedLanguage }));
 fs.mkdirSync(results, { recursive: true });
 for (const name of ['e2e-failure.png', 'e2e-state.txt']) {
   const previous = path.join(results, name);
@@ -45,7 +53,7 @@ async function freePort() {
 async function main() {
   const port = await freePort();
   const child = spawn(executable, [
-    `--remote-debugging-port=${port}`, '--disable-gpu', '--skip-welcome', '--skip-release-notes',
+    `--remote-debugging-port=${port}`, `--locale=${locale}`, '--disable-gpu', '--skip-welcome', '--skip-release-notes',
     '--disable-workspace-trust', '--new-window', `--user-data-dir=${path.join(temp, 'user')}`,
     `--extensions-dir=${path.join(temp, 'extensions')}`, `--extensionDevelopmentPath=${root}`, file,
   ], { stdio: ['ignore', 'pipe', 'pipe'] });
@@ -64,9 +72,13 @@ async function main() {
     const editor = page.locator('.monaco-editor').first();
     await editor.waitFor({ state: 'visible', timeout: 60000 });
     await editor.click({ position: { x: 80, y: 80 } });
-    await page.keyboard.press('Control+Shift+p');
-    await page.keyboard.insertText('テーブルプレビューを開く');
-    await page.getByText('テーブルプレビューを開く', { exact: false }).first().waitFor({ timeout: 30000 });
+    for (const query of ['Open Table Preview', 'テーブルプレビューを開く']) {
+      await page.keyboard.press('Control+Shift+p');
+      await page.keyboard.insertText(query);
+      await page.getByText(commandTitle, { exact: false }).first().waitFor({ timeout: 30000 });
+      if (query !== 'テーブルプレビューを開く') await page.keyboard.press('Escape');
+    }
+    console.log('PASS command is searchable in English and Japanese');
     await page.keyboard.press('Enter');
     let frame;
     await until(async () => {
@@ -82,6 +94,42 @@ async function main() {
     const initial = source.replace(/\r\n/g, '\n');
     const expectSaved = (value) => until(() => saved() === value, 'saved Markdown');
     await until(async () => await rows.count() === 3, 'three table rows');
+
+    await frame.locator('h1').first().click();
+    await page.keyboard.press('Control+f');
+    const findInput = page.locator('input[aria-label="Find"]:visible');
+    const findNext = page.locator('.simple-find-part.visible .codicon-find-next-match');
+    await findInput.waitFor({ state: 'visible', timeout: 10000 });
+    for (const query of ['りんご', 'スクロール同期', '完了']) {
+      await findInput.fill('__no_such_match_941__');
+      await until(async () => await findNext.getAttribute('aria-disabled') === 'true', 'no matching text');
+      await findInput.fill(query);
+      await until(async () => await findNext.getAttribute('aria-disabled') === 'false', `find ${query}`);
+    }
+    await findNext.click();
+    await page.locator('.simple-find-part.visible .codicon-find-previous-match').click();
+    await findInput.fill('__no_such_match_941__');
+    await until(async () => await findNext.getAttribute('aria-disabled') === 'true', 'no matching text');
+    await page.keyboard.press('Escape');
+    await findInput.waitFor({ state: 'hidden', timeout: 10000 });
+    assert.equal(saved(), initial, 'search must not alter the Markdown');
+    console.log('PASS find searches table and document text, navigates and leaves Markdown unchanged');
+
+    await table.locator('input.mdt-filter').first().focus();
+    await page.keyboard.press('Control+f');
+    await findInput.waitFor({ state: 'visible', timeout: 10000 });
+    await page.keyboard.press('Escape');
+    await findInput.waitFor({ state: 'hidden', timeout: 10000 });
+    console.log('PASS find opens while a table filter is focused');
+
+    await cell(0, 0).click();
+    await frame.locator('textarea.mdt-cell-input').waitFor({ state: 'visible' });
+    await page.keyboard.press('Control+f');
+    await findInput.waitFor({ state: 'visible', timeout: 10000 });
+    await page.keyboard.press('Escape');
+    await findInput.waitFor({ state: 'hidden', timeout: 10000 });
+    assert.equal(saved(), initial, 'searching from a cell must preserve the document');
+    console.log('PASS find opens from an editing cell without altering the document');
 
     // Direct editing and Tab move between cells; both edits must be saved.
     await cell(0, 0).click();
@@ -108,21 +156,21 @@ async function main() {
     console.log('PASS sort and filter are display-only');
 
     await cell(0, 0).click({ button: 'right' });
-    await frame.getByRole('button', { name: '行を下に追加' }).click();
+    await frame.getByRole('button', { name: t('insertRowBelow') }).click();
     await until(async () => (await rows.count()) === 4, 'insert row');
     await until(() => saved().split('\n').some((line) => /^\|\s*\|\s*\|\s*\|$/.test(line)), 'saved empty row');
     await cell(0, 0).click({ button: 'right' });
-    await frame.getByRole('button', { name: '列を右に追加' }).click();
+    await frame.getByRole('button', { name: t('insertColumnRight') }).click();
     await until(async () => (await table.locator('thead tr').first().locator('th').count()) === 4, 'insert column');
     await until(() => /^\| 品目 \|\s*\| 数量 \| 状態 \|$/m.test(saved()), 'saved inserted column');
     assert.ok(saved().startsWith(initial.slice(0, initial.indexOf('| 品目 |'))));
     assert.ok(saved().endsWith(initial.slice(initial.indexOf('\n## Mermaid'))));
     const emptyRow = rows.filter({ has: frame.locator('td') }).filter({ hasText: /^\s*$/ });
     await emptyRow.locator('td').first().click({ button: 'right' });
-    await frame.getByRole('button', { name: '行を削除' }).click();
+    await frame.getByRole('button', { name: t('deleteRow') }).click();
     await until(async () => (await rows.count()) === 3, 'delete row');
     await cell(0, 1).click({ button: 'right' });
-    await frame.getByRole('button', { name: '列を削除' }).click();
+    await frame.getByRole('button', { name: t('deleteColumn') }).click();
     await until(async () => (await table.locator('thead tr').first().locator('th').count()) === 3, 'delete column');
     await expectSaved(edited);
     console.log('PASS row and column insertion and deletion preserve surrounding Markdown');
@@ -138,7 +186,7 @@ async function main() {
     await frame.locator('textarea.mdt-cell-input').press('Enter');
     // Depending on the watcher timing, the extension may reject a stale cell
     // or VS Code may refuse to save over a newer file. Both must warn the user.
-    await page.getByText(/セルが変更されたため、編集を停止しました|自動保存できませんでした/).first().waitFor({ timeout: 20000 });
+    await page.getByText(new RegExp([t('cellChanged'), t('saveFailed')].map((text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'))).first().waitFor({ timeout: 20000 });
     assert.equal(saved(), external, 'a conflicting external edit must survive');
     console.log('PASS conflicting external edit is not overwritten');
   } catch (error) {

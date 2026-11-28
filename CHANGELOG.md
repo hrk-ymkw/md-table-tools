@@ -1,5 +1,15 @@
 # Change Log
 
+## 0.0.6
+
+- プレビュー内で `Ctrl+F` / `Cmd+F` を使った検索に対応。
+- 拡張の表示を英語と日本語に対応し、日本語パックなしでも設定から切り替え可能に。
+- コマンド名を日英併記にし、どちらの言語でも検索可能に。
+
+- Find text in the preview with `Ctrl+F` / `Cmd+F`.
+- Choose English or Japanese for the extension without installing a language pack.
+- Find the preview command by its English or Japanese name.
+
 ## 0.0.5
 
 - 表の編集時に元の Markdown と編集競合を確認し、安全性を改善
