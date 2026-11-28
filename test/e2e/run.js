@@ -95,6 +95,42 @@ async function main() {
     const expectSaved = (value) => until(() => saved() === value, 'saved Markdown');
     await until(async () => await rows.count() === 3, 'three table rows');
 
+    await frame.locator('h1').first().click();
+    await page.keyboard.press('Control+f');
+    const findInput = page.locator('input[aria-label="Find"]:visible');
+    const findNext = page.locator('.simple-find-part.visible .codicon-find-next-match');
+    await findInput.waitFor({ state: 'visible', timeout: 10000 });
+    for (const query of ['りんご', 'スクロール同期', '完了']) {
+      await findInput.fill('__no_such_match_941__');
+      await until(async () => await findNext.getAttribute('aria-disabled') === 'true', 'no matching text');
+      await findInput.fill(query);
+      await until(async () => await findNext.getAttribute('aria-disabled') === 'false', `find ${query}`);
+    }
+    await findNext.click();
+    await page.locator('.simple-find-part.visible .codicon-find-previous-match').click();
+    await findInput.fill('__no_such_match_941__');
+    await until(async () => await findNext.getAttribute('aria-disabled') === 'true', 'no matching text');
+    await page.keyboard.press('Escape');
+    await findInput.waitFor({ state: 'hidden', timeout: 10000 });
+    assert.equal(saved(), initial, 'search must not alter the Markdown');
+    console.log('PASS find searches table and document text, navigates and leaves Markdown unchanged');
+
+    await table.locator('input.mdt-filter').first().focus();
+    await page.keyboard.press('Control+f');
+    await findInput.waitFor({ state: 'visible', timeout: 10000 });
+    await page.keyboard.press('Escape');
+    await findInput.waitFor({ state: 'hidden', timeout: 10000 });
+    console.log('PASS find opens while a table filter is focused');
+
+    await cell(0, 0).click();
+    await frame.locator('textarea.mdt-cell-input').waitFor({ state: 'visible' });
+    await page.keyboard.press('Control+f');
+    await findInput.waitFor({ state: 'visible', timeout: 10000 });
+    await page.keyboard.press('Escape');
+    await findInput.waitFor({ state: 'hidden', timeout: 10000 });
+    assert.equal(saved(), initial, 'searching from a cell must preserve the document');
+    console.log('PASS find opens from an editing cell without altering the document');
+
     // Direct editing and Tab move between cells; both edits must be saved.
     await cell(0, 0).click();
     await frame.locator('textarea.mdt-cell-input').fill('Apple');

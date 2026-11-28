@@ -25,6 +25,7 @@ Open a Markdown file and press `Ctrl+Alt+V` (`Cmd+Alt+V` on macOS), or run **Ope
 - **Add or delete rows and columns**: Right-click a table cell to open the context menu.
 - **Sort**: Click a header to cycle through ascending, descending, and original order.
 - **Filter columns**: Type in the inputs below the headers. Sorting and filtering only affect the display; they do not modify the source.
+- **Find in preview**: Press `Ctrl+F` (`Cmd+F` on macOS) while the preview is focused to search the displayed document.
 - **Auto-save**: Edits are saved automatically by default.
 - **Markdown rendering**: Reuses the editor's Markdown preview assets for Mermaid, math (KaTeX), relative images, and links.
 - **Scroll synchronization**: The editor and preview follow each other.

@@ -12,6 +12,10 @@
     return window.mdtI18n.createTranslator(locale)(key, ...args);
   }
 
+  function isFindShortcut(e) {
+    return (e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 'f';
+  }
+
   const EXT_ID = 'hrk-ymkw.md-table-tools'; // publisher.name (URI fallback 用)
   const states = new Map(); // tableIndex -> { sort:{col,dir}, filters:[], origRows:[] }
 
@@ -253,7 +257,7 @@
           s.filters[c] = inp.value;
           applyFilter(table, s);
         });
-        inp.addEventListener('keydown', (e) => e.stopPropagation());
+        inp.addEventListener('keydown', (e) => { if (!isFindShortcut(e)) e.stopPropagation(); });
         inp.addEventListener('click', (e) => e.stopPropagation());
         th.appendChild(inp);
         fr.appendChild(th);
@@ -415,7 +419,7 @@
     editing = { commit: () => finish(true) };
 
     input.addEventListener('keydown', (e) => {
-      e.stopPropagation();
+      if (!isFindShortcut(e)) e.stopPropagation();
       if (e.key === 'Enter' && !e.shiftKey) finish(true);
       else if (e.key === 'Escape') finish(false);
       else if (e.key === 'Tab') {

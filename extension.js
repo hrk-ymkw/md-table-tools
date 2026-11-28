@@ -138,6 +138,7 @@ async function openPreview(context) {
       column,
       {
         enableScripts: true,
+        enableFindWidget: true,
         localResourceRoots: contrib.roots,
       }
     );
