@@ -52,10 +52,12 @@ async function main() {
       console.log(`PASS selected ${language} in settings and verified the saved preference`);
       await page.keyboard.press('Escape');
       await page.locator('.monaco-modal-editor-block').waitFor({ state: 'hidden', timeout: 10000 });
+      await page.locator('.tab').filter({ hasText: 'demo.md' }).first().click();
       await page.keyboard.press('Control+Shift+p');
-      await page.locator('.quick-input-widget').waitFor({ state: 'visible', timeout: 10000 });
+      const palette = page.locator('.quick-input-widget:visible');
+      await palette.waitFor({ state: 'visible', timeout: 10000 });
       await page.keyboard.insertText('Developer: Reload Window');
-      await page.locator('.quick-input-widget').getByText('Developer: Reload Window', { exact: false }).first().waitFor({ timeout: 30000 });
+      await palette.getByText('Developer: Reload Window', { exact: false }).first().waitFor({ timeout: 30000 });
       await page.keyboard.press('Enter');
       await page.waitForTimeout(5000);
       await until(async () => (await page.locator('.monaco-editor').count()) > 0, 'window reload');

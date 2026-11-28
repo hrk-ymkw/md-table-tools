@@ -8,8 +8,8 @@ Edit Markdown tables directly in a full-width preview, with sorting, filtering, 
 
 ## Installation
 
-- **VS Code**: Search for “Markdown Table Tools” in the Marketplace.
-- **Windsurf / Devin Desktop and other compatible editors**: Install from Open VSX.
+- **VS Code**: Install from the [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=hrk-ymkw.md-table-tools).
+- **Windsurf / Devin Desktop and other compatible editors**: Install from [Open VSX](https://open-vsx.org/extension/hrk-ymkw/md-table-tools).
 
 To build a VSIX locally, run `npm ci && npm run package`, then use **Install from VSIX** in your editor.
 
@@ -44,7 +44,7 @@ The recorded demos use the Japanese interface.
 
 ## Display language
 
-Set `mdTableTools.language` to `auto`, `ja`, or `en` and reload the VS Code window. `auto` follows the VS Code display language, falling back to English for other languages. Japanese does not require a Japanese language pack. This setting affects the preview and extension messages; the command is bilingual, and other VS Code settings descriptions follow the VS Code display language.
+Search for `mdTableTools.language` in VS Code settings, select `auto`, `ja`, or `en`, and reload the VS Code window. `auto` follows the VS Code display language, falling back to English for other languages. Japanese does not require a Japanese language pack. This setting affects the preview and extension messages; the command is bilingual, and other VS Code settings descriptions follow the VS Code display language.
 
 ## Settings
 
@@ -71,6 +71,7 @@ Run `npm ci` to install dependencies, then:
 - `npm run package -- --out extension.vsix`: build a VSIX.
 - `npm run test:vsix -- extension.vsix`: install and test the packaged extension in an isolated profile.
 - `npm run test:e2e`: interact with the actual VS Code UI and check the saved Markdown.
+- `node test/e2e/settings.js`: change the extension language in the settings UI and check it after reloading.
 
 Set `VSCODE_BIN` to the VS Code executable if it is not at the default location. Integration and UI tests use English by default; `MDT_TEST_LOCALE` selects the VS Code locale and `MDT_TEST_LANGUAGE` selects the extension language. Testing VS Code itself in Japanese requires a Japanese language pack in the isolated profile. On headless Linux, run UI-dependent tests under a virtual display such as Xvfb.
 

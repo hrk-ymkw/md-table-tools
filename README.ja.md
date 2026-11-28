@@ -8,16 +8,17 @@ Markdownファイルを全画面プレビューしながら、表を直接編集
 
 ## インストール
 
-- **VS Code**: Marketplace から「Markdown Table Tools」を検索してインストール
-- **Windsurf / Devin Desktop 等**: Open VSX からインストール
+- **VS Code**: [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=hrk-ymkw.md-table-tools) からインストール
+- **Windsurf / Devin Desktop 等**: [Open VSX](https://open-vsx.org/extension/hrk-ymkw/md-table-tools) からインストール
 
-vsix から手動導入する場合は `npm install && npm run package` で生成し、
+VSIX を手元で作成する場合は `npm ci && npm run package` を実行し、
 「Install from VSIX」を実行してください。
 
 ## 使い方
 
 Markdownファイルを開いた状態で `Ctrl+Alt+V`（Mac: `Cmd+Alt+V`）を押すか、
 コマンドパレットから「テーブルプレビューを開く」を実行します。
+コマンドは `Open Table Preview` と入力しても検索できます。
 
 ## 機能
 
@@ -46,7 +47,7 @@ Markdownファイルを開いた状態で `Ctrl+Alt+V`（Mac: `Cmd+Alt+V`）を�
 
 ## 表示言語
 
-`mdTableTools.language` で `auto`・`ja`・`en` を選び、VS Code のウィンドウを再読み込みしてください。`auto` は VS Code の表示言語に従い、日本語以外は英語を使います。日本語パックがなくても `ja` を選べます。この設定はプレビューと拡張の通知に適用されます。コマンド名は日英併記で、他の設定説明は VS Code の表示言語に従います。
+VS Code の設定画面で `mdTableTools.language` を検索し、`auto`・`ja`・`en` から選択して、ウィンドウを再読み込みしてください。`auto` は VS Code の表示言語に従い、日本語以外は英語を使います。日本語パックがなくても `ja` を選べます。この設定はプレビューと拡張の通知に適用されます。コマンド名は日英併記で、他の設定説明は VS Code の表示言語に従います。
 
 ## 設定
 
@@ -67,7 +68,7 @@ Mermaid・数式・標準スタイルはIDE同梱のMarkdown関連拡張の資�
 
 ## 開発・検証
 
-`npm test` で単体テスト、`npm run test:integration` で VS Code の Extension Host テスト、`npm run test:e2e` で実 VS Code の画面操作テストを実行できます。
+`npm test` で単体テスト、`npm run test:integration` で VS Code の Extension Host テスト、`npm run test:e2e` と `node test/e2e/settings.js` で実 VS Code の画面操作テストを実行できます。
 配布用 VSIX の確認方法と実画面の検証範囲は [検証記録](docs/verification.md) を参照してください。
 
 ## リリース（メンテナー向け）

@@ -16,7 +16,7 @@ def inspect(ffmpeg, path, max_bytes, min_fps):
     if size > max_bytes:
         raise ValueError(f'{path}: {size} bytes exceeds {max_bytes}')
     result = subprocess.run(
-        [ffmpeg, '-v', 'error', '-i', str(path), '-vsync', '0', '-f', 'framemd5', '-'],
+        [ffmpeg, '-v', 'error', '-i', str(path), '-fps_mode', 'passthrough', '-f', 'framemd5', '-'],
         capture_output=True, text=True, check=True,
     )
     timebase = None
