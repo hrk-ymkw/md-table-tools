@@ -62,7 +62,12 @@ async function main() {
       await page.waitForTimeout(5000);
       await until(async () => (await page.locator('.monaco-editor').count()) > 0, 'window reload');
       await page.locator('.tab').filter({ hasText: 'demo.md' }).first().click();
-      await page.keyboard.press('Control+Alt+v');
+      await page.keyboard.press('Control+Shift+p');
+      const openPalette = page.locator('.quick-input-widget:visible');
+      await openPalette.waitFor({ state: 'visible', timeout: 10000 });
+      await page.keyboard.insertText('Open Table Preview');
+      await openPalette.getByText('Open Table Preview / テーブルプレビューを開く', { exact: false }).first().waitFor({ timeout: 30000 });
+      await page.keyboard.press('Enter');
       let frame;
       await until(async () => {
         for (const candidate of page.frames()) {

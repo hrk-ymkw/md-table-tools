@@ -15,7 +15,7 @@ To build a VSIX locally, run `npm ci && npm run package`, then use **Install fro
 
 ## Usage
 
-Open a Markdown file and press `Ctrl+Alt+V` (`Cmd+Alt+V` on macOS), or run **Open Table Preview** from the Command Palette.
+Open a Markdown file and run **Open Table Preview / テーブルプレビューを開く** from the Command Palette. The extension also contributes `Ctrl+Alt+V` (`Cmd+Alt+V` on macOS). This shortcut can conflict with VS Code's editor dictation shortcut; if it does, use the Command Palette or assign a different shortcut in Keyboard Shortcuts.
 
 ## Features
 
